@@ -1,0 +1,64 @@
+package com.laith.docutrace.repository;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Repository
+public class ChunkRepository {
+    private final JdbcTemplate jdbcTemplate;
+
+    public ChunkRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    public int deleteBySourceDoc(String sourceDoc) {
+        return jdbcTemplate.update("DELETE FROM document_chunks WHERE source_doc = ?", sourceDoc);
+    }
+
+    /** Formats a vector as pgvector's text form, e.g. "[0.0178,-0.0058,...]". */
+    private static String toVectorLiteral(float[] vector) {
+        StringBuilder sb = new StringBuilder(vector.length * 10);
+        sb.append('[');
+        for (int i = 0; i < vector.length; i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            sb.append(vector[i]);   // always uses '.' as the decimal point
+        }
+        sb.append(']');
+        return sb.toString();
+    }
+
+    /** Saves all chunks of one document in a single batch. */
+    public void insertAll(String sourceDoc, List<EmbeddedChunk> chunks) {
+        List<Object[]> rows = new ArrayList<>();
+        for (EmbeddedChunk chunk : chunks) {
+            rows.add(new Object[]{
+                    sourceDoc,
+                    chunk.index(),
+                    chunk.text(),
+                    toVectorLiteral(chunk.embedding())
+            });
+        }
+
+        jdbcTemplate.batchUpdate(
+                "INSERT INTO document_chunks (source_doc, chunk_index, content, embedding) VALUES (?, ?, ?, ?::vector)",
+                rows);
+    }
+
+    /**
+     * Replaces all chunks of a document: deletes the old ones and inserts the new ones
+     * in one transaction, so a failure leaves the old chunks untouched.
+     * Returns how many old chunks were removed.
+     */
+    @Transactional
+    public int replaceDocument(String sourceDoc, List<EmbeddedChunk> chunks) {
+        int removed = deleteBySourceDoc(sourceDoc);
+        insertAll(sourceDoc, chunks);
+        return removed;
+    }
+}
