@@ -1,5 +1,6 @@
 package com.laith.docutrace.repository;
 
+import com.laith.docutrace.dto.RetrievedChunkDto;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,5 +61,24 @@ public class ChunkRepository {
         int removed = deleteBySourceDoc(sourceDoc);
         insertAll(sourceDoc, chunks);
         return removed;
+    }
+
+    public List<RetrievedChunkDto> searchSimilar(float[] queryVector, int topK){
+        String vector = toVectorLiteral(queryVector);
+
+        return jdbcTemplate.query("""
+                        SELECT id, source_doc, chunk_index, content,
+                               1 - (embedding <=> ?::vector) AS similarity
+                        FROM document_chunks
+                        ORDER BY embedding <=> ?::vector
+                        LIMIT ?
+                        """,
+                (rs, rowNum) -> new RetrievedChunkDto(
+                        rs.getLong("id"),
+                        rs.getString("source_doc"),
+                        rs.getInt("chunk_index"),
+                        rs.getString("content"),
+                        rs.getDouble("similarity")),
+                vector, vector, topK);
     }
 }
