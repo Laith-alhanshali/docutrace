@@ -1,0 +1,46 @@
+:host { display: flex; flex-direction: column; height: 100vh; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  height: 44px; flex: 0 0 44px;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.name  { font-weight: 600; letter-spacing: -0.01em; }
+.sep   { color: var(--line-strong); }
+.crumb { color: var(--text-2); }
+
+.status { display: flex; align-items: center; gap: 8px; font-size: 11px; line-height: 16px; color: var(--text-2); }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--line); border-radius: 4px;
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); }
+.chip.ok .dot   { background: var(--ok); }
+.chip.down .dot { background: var(--danger); }
+
+/* ---------- Workbench: three flat columns split by hairlines ---------- */
+.workbench {
+  flex: 1; min-height: 0;
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr) 380px;
+  transition: grid-template-columns 0.2s ease;
+}
+.workbench.collapsed { grid-template-columns: 44px minmax(0, 1fr) 380px; }
+
+.pane { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.documents { background: var(--surface); border-right: 1px solid var(--line); }
+.chat      { background: var(--canvas); }
+.right     { background: var(--surface); border-left: 1px solid var(--line); }
+
+.pane-inner { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; }
+
+.inspector { flex: 1 1 58%; min-height: 0; overflow-y: auto; border-bottom: 1px solid var(--line); }
+.telemetry { flex: 1 1 42%; min-height: 0; overflow-y: auto; }
+
+.rail-btn { margin: 8px auto; }

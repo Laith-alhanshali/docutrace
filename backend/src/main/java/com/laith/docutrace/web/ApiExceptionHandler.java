@@ -1,5 +1,6 @@
 package com.laith.docutrace.web;
 
+import com.laith.docutrace.documents.DocumentNotFoundException;
 import com.laith.docutrace.llm.OllamaException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,6 +42,13 @@ public class ApiExceptionHandler {
                 HttpStatus.BAD_REQUEST, "The request has invalid fields.");
         problem.setTitle("Validation failed");
         problem.setProperty("errors", errors);
+        return problem;
+    }
+
+    @ExceptionHandler(DocumentNotFoundException.class)
+    public ProblemDetail handleNotFound(DocumentNotFoundException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+        problem.setTitle("Not found");
         return problem;
     }
 }

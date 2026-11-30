@@ -1,0 +1,27 @@
+:host { display: flex; flex-direction: column; gap: 2px; padding: 4px 8px 16px; }
+.label { padding: 8px 8px 6px; font-size: 11px; line-height: 16px; color: var(--text-3); }
+.hint { padding: 0 8px; }
+
+.doc {
+  position: relative;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.doc:hover  { background: var(--hover); }
+.doc.active { background: var(--selected); }
+
+.doc-text { display: flex; flex-direction: column; min-width: 0; }
+.doc-name { font-size: 12.5px; line-height: 18px; color: #cfcfcf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc.active .doc-name { color: var(--text); }
+.doc-meta { font-size: 11px; line-height: 16px; color: var(--text-3); }
+
+.cited { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--accent); }
+
+/* the delete button only shows on hover, keyboard focus, or while confirming */
+.delete { flex-shrink: 0; width: auto; min-width: 26px; padding: 0 6px; font-size: 11px; font-weight: 500; display: none; }
+.doc:hover .delete, .doc:focus-within .delete, .delete.confirm { display: grid; }
+.doc:hover .cited { display: none; }
+.delete.confirm { background: rgb(240 113 103 / 0.12); color: var(--danger); }

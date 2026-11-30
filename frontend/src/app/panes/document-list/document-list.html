@@ -1,0 +1,31 @@
+<div class="label">Stored · <span class="mono">{{ store.documents().length }}</span></div>
+
+@for (doc of store.documents(); track doc.sourceDoc) {
+  <div class="doc" role="button" tabindex="0"
+       [class.active]="store.browsing()?.name === doc.sourceDoc"
+       (click)="store.browse(doc.sourceDoc)"
+       (keydown.enter)="store.browse(doc.sourceDoc)">
+    <div class="doc-text">
+      <span class="doc-name">{{ doc.sourceDoc }}</span>
+      <span class="doc-meta mono">{{ doc.chunkCount }} chunks · {{ timeAgo(doc.ingestedAt) }}</span>
+    </div>
+
+    @if (store.citedDocs().has(doc.sourceDoc) && confirming() !== doc.sourceDoc) {
+      <span class="cited" title="Cited in the shown answer"></span>
+    }
+    <button class="icon-btn delete" [class.confirm]="confirming() === doc.sourceDoc"
+            (click)="onDelete(doc.sourceDoc, $event)"
+            [attr.aria-label]="'Delete ' + doc.sourceDoc">
+      @if (confirming() === doc.sourceDoc) {
+        Delete?
+      } @else {
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" />
+        </svg>
+      }
+    </button>
+  </div>
+} @empty {
+  <p class="hint">No documents yet.</p>
+}

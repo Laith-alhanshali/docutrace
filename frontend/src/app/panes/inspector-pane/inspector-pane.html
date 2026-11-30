@@ -1,0 +1,61 @@
+@if (store.browsing(); as doc) {
+  <div class="pane-head sticky">
+    <h2 class="pane-title">Document <span class="mono">· {{ doc.name }}</span></h2>
+    <button class="icon-btn" (click)="store.closeBrowsing()" title="Back to answer sources" aria-label="Close document">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18" /><path d="M6 6l12 12" /></svg>
+    </button>
+  </div>
+
+  <div class="list">
+    @for (chunk of doc.chunks; track chunk.id) {
+      @let label = chunkLabel(chunk.sourceDoc, chunk.chunkIndex);
+      <button type="button" class="card" [attr.data-label]="label"
+              [class.selected]="store.selected() === label"
+              (click)="store.select(label)">
+        <span class="card-head">
+          <span class="label mono">#{{ chunk.chunkIndex }}</span>
+          <span class="score mono">{{ chunk.content.length }} chars</span>
+        </span>
+        <span class="text">{{ chunk.content }}</span>
+      </button>
+    }
+  </div>
+} @else {
+  <div class="pane-head sticky">
+    <h2 class="pane-title">Sources
+      @if (store.shown(); as shown) { <span class="mono">· {{ shown.sources.length }} retrieved</span> }
+    </h2>
+    @if (!store.showingLatest()) {
+      <button class="btn btn-outline" (click)="store.backToLatest()">Back to latest</button>
+    }
+  </div>
+
+  <div class="list">
+    @if (store.shown(); as shown) {
+      @for (chunk of shown.sources; track chunk.id) {
+        @let label = chunkLabel(chunk.sourceDoc, chunk.chunkIndex);
+        <button type="button" class="card" [attr.data-label]="label"
+                [class.selected]="store.selected() === label"
+                [class.linked]="store.hovered() === label"
+                [class.lit]="store.hoveredStep() === 'retrieve'"
+                (click)="store.select(label)"
+                (mouseenter)="store.hover(label)"
+                (mouseleave)="store.hover(null)">
+          <span class="card-head">
+            <span class="label mono">{{ label }}</span>
+            <span class="similarity">
+              <span class="meter"><span [style.width.%]="chunk.similarity * 100"></span></span>
+              <span class="score mono">{{ chunk.similarity | number: '1.2-2' }}</span>
+            </span>
+          </span>
+          <span class="text">{{ chunk.content }}</span>
+        </button>
+      } @empty {
+        <p class="hint">No chunk passed the similarity threshold, so the model was not called.</p>
+      }
+    } @else {
+      <p class="hint">Ask a question to see which chunks were retrieved, or open a document from the list.</p>
+    }
+  </div>
+}

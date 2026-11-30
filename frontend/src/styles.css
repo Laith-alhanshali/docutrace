@@ -1,0 +1,117 @@
+/* ---------- Design tokens: every colour, size and font is defined once here ---------- */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap');
+
+:root {
+  /* surfaces: neutral greys, the centre is the darkest */
+  --canvas: #191919;        /* chat column */
+  --surface: #1f1f1f;       /* side panes, top bar */
+  --raised: #252525;        /* user message, inline code, chips, cards */
+  --input: #303030;         /* the question field */
+  --hover: #262626;
+  --selected: #2b2b2b;
+
+  /* 1px hairlines instead of shadows */
+  --line: #303030;
+  --line-soft: #2a2a2a;
+  --line-strong: #404040;
+
+  --text: #ececec;
+  --text-2: #a6a6a6;        /* labels, secondary text */
+  --text-3: #8f8f8f;        /* meta, hints */
+
+  --accent: #d97757;        /* only for selection and the slider fill */
+  --accent-tint: rgb(217 119 87 / 0.08);
+  --accent-line: rgb(217 119 87 / 0.55);
+
+  --ok: #3ecf8e;
+  --danger: #f07167;
+
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  --font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;               /* the panes scroll, never the page */
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 1px; }
+.mono { font-family: var(--mono); }
+
+/* ---------- Shared building blocks ---------- */
+.pane-head {
+  height: 40px; flex: 0 0 40px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.pane-title { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-2); }
+.pane-title .mono { color: var(--text-3); font-weight: 400; font-size: 11px; }
+
+.btn {
+  height: 30px; padding: 0 12px;
+  border: none; border-radius: var(--radius);
+  font-size: 12px; font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s, opacity 0.12s;
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-primary { background: var(--text); color: var(--surface); }
+.btn-primary:hover:not(:disabled) { background: #ffffff; }
+.btn-outline {
+  height: 26px; padding: 0 10px;
+  border: 1px solid var(--line); background: transparent; color: var(--text-2);
+}
+.btn-outline:hover { background: var(--hover); color: var(--text); }
+
+.icon-btn {
+  display: grid; place-items: center;
+  width: 26px; height: 26px;
+  border: none; border-radius: var(--radius);
+  background: transparent; color: var(--text-3);
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--hover); color: var(--text); }
+
+.hint { margin: 0; font-size: 12px; line-height: 18px; color: var(--text-3); }
+
+/* ---------- Minimal range slider: 2px track, filled up to the value via --fill ---------- */
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 16px; margin: 0;
+  background: transparent; cursor: pointer;
+  --fill: 50%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px; border-radius: 1px;
+  background: linear-gradient(to right, var(--accent) 0 var(--fill), var(--line-strong) var(--fill) 100%);
+}
+input[type="range"]::-moz-range-track { height: 2px; border-radius: 1px; background: var(--line-strong); }
+input[type="range"]::-moz-range-progress { height: 2px; background: var(--accent); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px; height: 12px; margin-top: -5px;
+  border-radius: 50%; background: var(--text);
+  border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line-strong);
+}
+input[type="range"]::-moz-range-thumb { width: 8px; height: 8px; border-radius: 50%; background: var(--text); border: 2px solid var(--surface); }
+input[type="range"]:focus-visible { outline: none; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--accent-line); }
+
+/* thin dark scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }

@@ -1,0 +1,82 @@
+<div class="pane-head">
+  <h2 class="pane-title">Chat <span class="mono">session {{ store.sessionId().slice(0, 8) }}</span></h2>
+  <button class="btn btn-outline" (click)="store.newChat()">New chat</button>
+</div>
+
+<div class="messages" #messages>
+  <div class="column">
+    @for (entry of store.entries(); track $index) {
+      @if (entry.role === 'user') {
+        <div class="user">{{ entry.text }}</div>
+      } @else if (entry.response) {
+        @let r = entry.response;
+        <div class="answer"
+             [class.lit]="store.shown() === r && store.hoveredStep() === 'generate'">
+          <div class="meta">
+            <span class="mono">{{ r.trace.model }} · {{ r.trace.totalDurationMs / 1000 | number: '1.1-1' }} s · {{ r.sources.length }} sources</span>
+            <button class="inspect mono" [class.on]="store.shown() === r" (click)="store.focus(r)">
+              {{ store.shown() === r ? 'inspecting' : 'inspect' }}
+            </button>
+          </div>
+          <p>@for (part of splitCitations(entry.text); track $index) {@if (part.label) {<button type="button" class="cite mono"
+                [class.active]="store.shown() === r && store.selected() === part.label"
+                [class.linked]="store.shown() === r && store.hovered() === part.label"
+                (click)="store.focus(r, part.label)"
+                (mouseenter)="store.hover(part.label)"
+                (mouseleave)="store.hover(null)">{{ part.label }}</button>} @else if (part.code) {<code>{{ part.text }}</code>} @else {{{ part.text }}}}</p>
+        </div>
+      } @else {
+        <div class="error">{{ entry.text }}</div>
+      }
+    } @empty {
+      <div class="empty">
+        @if (store.documents().length === 0) {
+          <p class="empty-title">No documents yet</p>
+          <p class="hint">Upload a .md or .txt file in the Documents panel, then ask about it.</p>
+        } @else {
+          <p class="empty-title">Ask your documents anything</p>
+          <p class="hint">Answers cite the passages they come from. Hover a citation to see its source.</p>
+        }
+      </div>
+    }
+
+    @if (store.sending()) {
+      <div class="thinking"><span></span><span></span><span></span></div>
+    }
+  </div>
+</div>
+
+<div class="composer">
+  <form class="field" (submit)="send(); $event.preventDefault()">
+    <input type="text" placeholder="Ask about your documents" aria-label="Question"
+           [value]="question()"
+           (input)="question.set($any($event.target).value)"
+           [disabled]="store.sending()" />
+    <button class="icon-btn send" type="submit" aria-label="Send" [disabled]="store.sending() || !question().trim()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v7a3 3 0 0 1-3 3H5" /><path d="M9 11l-4 4 4 4" /></svg>
+    </button>
+  </form>
+
+  <div class="below">
+    <span class="hint">Answers cite only your documents.</span>
+    <div class="picker">
+      <button type="button" class="picker-btn" [class.open]="kMenuOpen()"
+              aria-haspopup="menu" [attr.aria-expanded]="kMenuOpen()"
+              (click)="kMenuOpen.set(!kMenuOpen())">
+        top-K {{ topK() }} <span>chunks</span>
+      </button>
+      @if (kMenuOpen()) {
+        <div class="menu" role="menu">
+          <div class="menu-title">Chunks to retrieve</div>
+          @for (opt of topKOptions; track opt.k) {
+            <button type="button" role="menuitemradio" [attr.aria-checked]="opt.k === topK()" (click)="pickTopK(opt.k)">
+              <span>{{ opt.k }} <small>{{ opt.hint }}</small></span>
+              @if (opt.k === topK()) { <span class="check">✓</span> }
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

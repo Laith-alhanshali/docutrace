@@ -1,10 +1,13 @@
 package com.laith.docutrace.repository;
 
+import com.laith.docutrace.dto.ChunkDto;
+import com.laith.docutrace.dto.DocumentSummaryDto;
 import com.laith.docutrace.dto.RetrievedChunkDto;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -80,5 +83,39 @@ public class ChunkRepository {
                         rs.getString("content"),
                         rs.getDouble("similarity")),
                 vector, vector, topK);
+    }
+
+    /** One summary per stored document, most recently uploaded first. */
+    public List<DocumentSummaryDto> listDocuments() {
+        return jdbcTemplate.query("""
+                        SELECT source_doc,
+                               count(*)             AS chunk_count,
+                               sum(length(content)) AS total_chars,
+                               max(created_at)      AS ingested_at
+                        FROM document_chunks
+                        GROUP BY source_doc
+                        ORDER BY ingested_at DESC
+                        """,
+                (rs, rowNum) -> new DocumentSummaryDto(
+                        rs.getString("source_doc"),
+                        rs.getInt("chunk_count"),
+                        rs.getLong("total_chars"),
+                        rs.getObject("ingested_at", OffsetDateTime.class)));
+    }
+
+    /** All chunks of one document, in order. Empty if the document doesn't exist. */
+    public List<ChunkDto> findChunks(String sourceDoc) {
+        return jdbcTemplate.query("""
+                        SELECT id, source_doc, chunk_index, content
+                        FROM document_chunks
+                        WHERE source_doc = ?
+                        ORDER BY chunk_index
+                        """,
+                (rs, rowNum) -> new ChunkDto(
+                        rs.getLong("id"),
+                        rs.getString("source_doc"),
+                        rs.getInt("chunk_index"),
+                        rs.getString("content")),
+                sourceDoc);
     }
 }

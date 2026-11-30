@@ -1,0 +1,49 @@
+<header class="topbar">
+  <div class="brand">
+    <span class="name">DocuTrace</span>
+    <span class="sep">/</span>
+    <span class="crumb">Workbench</span>
+  </div>
+
+  <div class="status mono">
+    @if (store.model(); as model) {
+      <span class="chip">{{ model }}</span>
+    }
+    <span class="chip" [class.ok]="backendUp() === true" [class.down]="backendUp() === false">
+      <span class="dot"></span>
+      @if (backendUp() === null) { checking } @else if (backendUp()) { api online } @else { api offline }
+    </span>
+  </div>
+</header>
+
+<main class="workbench" [class.collapsed]="!uploadOpen()">
+  <aside class="pane documents">
+    <div class="pane-inner" [hidden]="!uploadOpen()">
+      <div class="pane-head">
+        <h2 class="pane-title">Documents</h2>
+        <button class="icon-btn" (click)="toggleUpload()" title="Hide panel" aria-label="Hide documents panel">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+        </button>
+      </div>
+      <div class="scroll">
+        <app-upload-pane />
+        <app-document-list />
+      </div>
+    </div>
+
+    @if (!uploadOpen()) {
+      <button class="icon-btn rail-btn" (click)="toggleUpload()" title="Show documents" aria-label="Show documents panel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+      </button>
+    }
+  </aside>
+
+  <section class="pane chat"><app-chat-pane /></section>
+
+  <aside class="pane right">
+    <section class="inspector"><app-inspector-pane /></section>
+    <section class="telemetry"><app-telemetry-pane /></section>
+  </aside>
+</main>

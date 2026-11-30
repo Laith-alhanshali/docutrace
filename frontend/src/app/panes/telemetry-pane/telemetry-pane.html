@@ -1,0 +1,37 @@
+<div class="pane-head">
+  <h2 class="pane-title">Trace
+    @if (trace(); as t) { <span class="mono">· {{ t.traceId.slice(0, 8) }}</span> }
+  </h2>
+</div>
+
+@if (trace(); as t) {
+  <div class="totals">
+    <div><span>Total</span><strong class="mono">{{ t.totalDurationMs | number }} ms</strong></div>
+    <div><span>Tokens in → out</span><strong class="mono">{{ t.promptTokens }} → {{ t.completionTokens }}</strong></div>
+    <div><span>Model</span><strong class="mono">{{ t.model }}</strong></div>
+  </div>
+
+  <div class="steps">
+    @for (step of waterfall(); track step.order) {
+      <div class="step" [class.failed]="step.status === 'FAILED'"
+           (mouseenter)="store.hoverStep(step.action)"
+           (mouseleave)="store.hoverStep(null)">
+        <div class="step-head">
+          <span><span class="mono order">{{ step.order | number: '2.0-0' }}</span> {{ step.action }} <small>{{ step.actor }}</small></span>
+          <span class="mono ms">{{ step.durationMs | number }} ms</span>
+        </div>
+        <div class="track">
+          <div class="bar" [class.on]="store.hoveredStep() === step.action"
+               [style.left.%]="step.startPct" [style.width.%]="step.widthPct"></div>
+        </div>
+        <dl class="mono">
+          @for (d of detailsOf(step.details); track d.key) {
+            <dt>{{ d.key }}</dt><dd>{{ d.value }}</dd>
+          }
+        </dl>
+      </div>
+    }
+  </div>
+} @else {
+  <p class="hint pad">Timings and token counts for the shown answer appear here.</p>
+}

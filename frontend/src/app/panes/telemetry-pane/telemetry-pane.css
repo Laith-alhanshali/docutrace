@@ -1,0 +1,28 @@
+:host { display: block; }
+.pad { padding: 14px 16px; }
+
+.totals {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  padding: 14px 16px; border-bottom: 1px solid var(--line-soft);
+}
+.totals div { display: flex; flex-direction: column; min-width: 0; }
+.totals span { font-size: 11px; line-height: 16px; color: var(--text-3); }
+.totals strong { font-weight: 400; font-size: 13px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.steps { padding: 8px 8px 16px; display: flex; flex-direction: column; gap: 2px; }
+.step { padding: 8px; border-radius: var(--radius); transition: background 0.12s; }
+.step:hover { background: var(--hover); }
+.step-head { display: flex; justify-content: space-between; font-size: 12px; line-height: 18px; }
+.step-head small { color: var(--text-3); font-size: 12px; }
+.order { color: var(--text-3); }
+.ms { font-size: 11.5px; }
+
+/* waterfall: each bar starts where the previous step ended */
+.track { position: relative; height: 4px; margin: 6px 0 8px; border-radius: 2px; background: #232323; }
+.bar { position: absolute; top: 0; bottom: 0; min-width: 3px; border-radius: 2px; background: #6a6a6a; transition: background 0.12s; }
+.bar.on { background: var(--accent); }
+.step.failed .bar { background: var(--danger); }
+
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 14px; margin: 0; font-size: 11px; line-height: 16px; }
+dt { color: var(--text-3); }
+dd { margin: 0; color: #cfcfcf; }
