@@ -23,8 +23,8 @@ public class GatewayTestController {
     }
 
     /** Asks the chat model a question and returns the full result. */
-    @GetMapping("/api/dev/generate")
-    public GenerationResult generate(@RequestParam String question) {
-        return gateway.generate("You answer in one sentence.", question);
-    }
+//    @GetMapping("/api/dev/generate")
+//    public GenerationResult generate(@RequestParam String question) {
+//        return gateway.generate("You answer in one sentence.", question);
+//    }
 }

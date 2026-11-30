@@ -7,6 +7,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.net.http.HttpTimeoutException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -52,10 +53,13 @@ public class OllamaGateway {
     }
 
     /** Sends a system prompt and a user message to the chat model and returns its answer. */
-    public GenerationResult generate(String system, String user) {
-        OllamaChatRequest request = OllamaChatRequest.of(
-                properties.chatModel(),
-                List.of(ChatMessage.system(system), ChatMessage.user(user)));
+    public GenerationResult generate(String system, List<ChatMessage> history, String user) {
+        List<ChatMessage> messages = new ArrayList<>();
+        messages.add(ChatMessage.system(system));   // 1. the rules
+        messages.addAll(history);                    // 2. earlier turns, oldest first
+        messages.add(ChatMessage.user(user));        // 3. the new question (with its context)
+
+        OllamaChatRequest request = OllamaChatRequest.of(properties.chatModel(), messages);
 
         OllamaChatResponse response = post("/api/chat", request, OllamaChatResponse.class, properties.chatModel());
 
