@@ -1,5 +1,6 @@
 package com.laith.docutrace.web;
 
+import com.laith.docutrace.agents.AgentException;
 import com.laith.docutrace.documents.DocumentNotFoundException;
 import com.laith.docutrace.llm.OllamaException;
 import org.slf4j.Logger;
@@ -49,6 +50,15 @@ public class ApiExceptionHandler {
     public ProblemDetail handleNotFound(DocumentNotFoundException e) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
         problem.setTitle("Not found");
+        return problem;
+    }
+
+    @ExceptionHandler(AgentException.class)
+    public ProblemDetail handleAgent(AgentException e) {
+        log.warn("Agent call failed: {}", e.getMessage(), e);   // last arg = exception → full trace incl. cause
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
+        problem.setTitle("Agents unavailable");
         return problem;
     }
 }
