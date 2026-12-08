@@ -1,10 +1,16 @@
 @if (store.browsing(); as doc) {
   <div class="pane-head sticky">
     <h2 class="pane-title">Document <span class="mono">· {{ doc.name }}</span></h2>
-    <button class="icon-btn" (click)="store.closeBrowsing()" title="Back to answer sources" aria-label="Close document">
+    <div class="head-actions">
+      <button class="icon-btn" (click)="store.closeBrowsing()" title="Back to answer sources" aria-label="Close document">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18" /><path d="M6 6l12 12" /></svg>
+      </button>
+      <button class="icon-btn" (click)="layout.toggle('workbenchRight')" title="Hide panel" aria-label="Hide sources and trace panel">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-           stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18" /><path d="M6 6l12 12" /></svg>
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
     </button>
+    </div>
   </div>
 
   <div class="list">
@@ -26,9 +32,15 @@
     <h2 class="pane-title">Sources
       @if (store.shown(); as shown) { <span class="mono">· {{ shown.sources.length }} retrieved</span> }
     </h2>
-    @if (!store.showingLatest()) {
-      <button class="btn btn-outline" (click)="store.backToLatest()">Back to latest</button>
-    }
+    <div class="head-actions">
+      @if (!store.showingLatest()) {
+        <button class="btn btn-outline" (click)="store.backToLatest()">Back to latest</button>
+      }
+      <button class="icon-btn" (click)="layout.toggle('workbenchRight')" title="Hide panel" aria-label="Hide sources and trace panel">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+    </button>
+    </div>
   </div>
 
   <div class="list">

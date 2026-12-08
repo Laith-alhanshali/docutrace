@@ -30,3 +30,5 @@
   white-space: pre-wrap;
 }
 .card.selected .text { display: block; }
+
+.head-actions { display: flex; align-items: center; gap: 4px; }

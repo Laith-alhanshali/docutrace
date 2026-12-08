@@ -1,1 +1,1 @@
-( ap-description  :name "10.213.0.39:1199/JADE" :ap-services (set))
+( ap-description  :name "169.254.152.56:1199/JADE" :ap-services (set))

@@ -1,11 +1,27 @@
 <header class="topbar">
   <div class="brand">
     <span class="name">DocuTrace</span>
-    <span class="sep">/</span>
-    <span class="crumb">Workbench</span>
+    <nav class="tabs" aria-label="Screens">
+      <button type="button" class="tab" [class.on]="view() === 'workbench'"
+              [attr.aria-current]="view() === 'workbench' ? 'page' : null"
+              (click)="view.set('workbench')">Workbench</button>
+      <button type="button" class="tab" [class.on]="view() === 'incidents'"
+              [attr.aria-current]="view() === 'incidents' ? 'page' : null"
+              (click)="view.set('incidents')">
+        Incidents
+        @if (incidents.openCount() > 0) { <span class="count mono">{{ incidents.openCount() }}</span> }
+      </button>
+    </nav>
   </div>
 
   <div class="status mono">
+    @if (view() === 'incidents') {
+      <label class="actor">
+        acting as
+        <input type="text" aria-label="Your name" [value]="incidents.actor()"
+               (input)="incidents.actor.set($any($event.target).value)" />
+      </label>
+    }
     @if (store.model(); as model) {
       <span class="chip">{{ model }}</span>
     }
@@ -16,12 +32,13 @@
   </div>
 </header>
 
-<main class="workbench" [class.collapsed]="!uploadOpen()">
+<main class="workbench" [hidden]="view() !== 'workbench'"
+      [style.grid-template-columns]="layout.columns('workbenchLeft', 280, 'workbenchRight', 380)">
   <aside class="pane documents">
-    <div class="pane-inner" [hidden]="!uploadOpen()">
+    <div class="pane-inner" [hidden]="!layout.isOpen('workbenchLeft')">
       <div class="pane-head">
         <h2 class="pane-title">Documents</h2>
-        <button class="icon-btn" (click)="toggleUpload()" title="Hide panel" aria-label="Hide documents panel">
+        <button class="icon-btn" (click)="layout.toggle('workbenchLeft')" title="Hide panel" aria-label="Hide documents panel">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         </button>
@@ -32,8 +49,8 @@
       </div>
     </div>
 
-    @if (!uploadOpen()) {
-      <button class="icon-btn rail-btn" (click)="toggleUpload()" title="Show documents" aria-label="Show documents panel">
+    @if (!layout.isOpen('workbenchLeft')) {
+      <button class="icon-btn rail-btn" (click)="layout.toggle('workbenchLeft')" title="Show documents" aria-label="Show documents panel">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
       </button>
@@ -43,7 +60,20 @@
   <section class="pane chat"><app-chat-pane /></section>
 
   <aside class="pane right">
-    <section class="inspector"><app-inspector-pane /></section>
-    <section class="telemetry"><app-telemetry-pane /></section>
+    <div class="pane-inner" [hidden]="!layout.isOpen('workbenchRight')">
+      <section class="inspector"><app-inspector-pane /></section>
+      <section class="telemetry"><app-telemetry-pane /></section>
+    </div>
+
+    @if (!layout.isOpen('workbenchRight')) {
+      <button class="icon-btn rail-btn" (click)="layout.toggle('workbenchRight')" title="Show sources and trace" aria-label="Show sources and trace panel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+      </button>
+    }
   </aside>
 </main>
+
+@if (view() === 'incidents') {
+  <app-incidents-view />
+}

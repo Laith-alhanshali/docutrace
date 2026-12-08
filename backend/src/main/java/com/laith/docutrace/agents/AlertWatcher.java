@@ -51,6 +51,7 @@ public class AlertWatcher extends Agent {
                     incidentId = store.open(alert).id();
                     ACLMessage note = new ACLMessage(ACLMessage.INFORM);
                     note.addReceiver(new AID(AgentNames.TRIAGE, AID.ISLOCALNAME));
+                    note.addReceiver(new AID(AgentNames.RESEARCHER, AID.ISLOCALNAME));
                     note.setContent(incidentId);
                     send(note);
                 }

@@ -1,0 +1,206 @@
+<div class="layout" [style.grid-template-columns]="layout.columns('incidentsLeft', 280, 'incidentsRight', 380)">
+  <!-- ---------- Left: cases + raise alert ---------- -->
+  <aside class="pane left">
+    @if (!layout.isOpen('incidentsLeft')) {
+      <button class="icon-btn rail-btn" (click)="layout.toggle('incidentsLeft')" title="Show incidents" aria-label="Show incidents panel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+      </button>
+    }
+    <div class="pane-inner" [hidden]="!layout.isOpen('incidentsLeft')">
+    <div class="pane-head">
+      <h2 class="pane-title">Incidents <span class="mono">· {{ store.openCount() }} open</span></h2>
+      <button class="icon-btn" (click)="layout.toggle('incidentsLeft')" title="Hide panel" aria-label="Hide incidents panel">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+      </button>
+    </div>
+
+    <div class="cases">
+      @for (i of store.incidents(); track i.id) {
+        <button type="button" class="case" [class.active]="store.selected()?.id === i.id" [class.closed]="!isOpen(i)"
+                (click)="store.select(i.id)">
+          <span class="case-top">
+            <span class="case-id">
+              <span class="sev mono" [class]="isOpen(i) ? i.severity.toLowerCase() : 'off'">{{ i.severity }}</span>
+              <span class="mono">{{ i.id }}</span>
+            </span>
+            <span class="mono age">{{ timeAgo(i.openedAt) }}</span>
+          </span>
+          <span class="case-name">{{ i.service }} <span class="slash">/</span> <span class="mono">{{ i.check }}</span></span>
+          <span class="tags">
+            @if (!isOpen(i)) {
+              <span class="tag">resolved</span>
+            } @else {
+              @if (i.escalated) { <span class="tag danger">escalated</span> }
+              @if (i.ackedBy) { <span class="tag">acked · {{ i.ackedBy }}</span> } @else { <span class="tag">not acked</span> }
+            }
+          </span>
+        </button>
+      } @empty {
+        <p class="hint pad">No incidents yet. Raise an alert below to start one.</p>
+      }
+    </div>
+
+    <form class="raise" (submit)="raise(); $event.preventDefault()">
+      <span class="pane-title">Raise alert</span>
+      <div class="presets">
+        @for (p of presets; track p.label) {
+          <button type="button" class="preset" (click)="usePreset(p)">{{ p.label }}</button>
+        }
+      </div>
+      <div class="pair">
+        <input type="text" placeholder="service" aria-label="Service"
+               [value]="service()" (input)="service.set($any($event.target).value)" />
+        <input type="text" class="mono" placeholder="check" aria-label="Check"
+               [value]="check()" (input)="check.set($any($event.target).value)" />
+      </div>
+      <input type="text" placeholder="What's wrong?" aria-label="Symptom"
+             [value]="symptom()" (input)="symptom.set($any($event.target).value)" />
+      <button class="btn btn-primary" type="submit" [disabled]="!canRaise()">Send alert</button>
+    </form>
+    </div>
+  </aside>
+
+  <!-- ---------- Centre: the selected case ---------- -->
+  <main class="pane centre">
+    @if (store.selected(); as i) {
+      <div class="case-head">
+        <div class="head-row">
+          <div>
+            <div class="badges">
+              <span class="mono case-big-id">{{ i.id }}</span>
+              <span class="sev mono" [class]="isOpen(i) ? i.severity.toLowerCase() : 'off'">{{ i.severity }}</span>
+              <span class="tag">{{ i.status }}</span>
+              @if (i.escalated) { <span class="tag danger">escalated</span> }
+            </div>
+            <h1>{{ i.service }} <span class="slash">/</span> <span class="mono check">{{ i.check }}</span></h1>
+            <p class="meta mono">
+              opened {{ clockTime(i.openedAt) }} · {{ i.alerts.length }} {{ i.alerts.length === 1 ? 'alert' : 'alerts' }} · {{ ackText(i) }}
+            </p>
+          </div>
+          <div class="actions">
+            @if (isOpen(i) && !i.ackedBy) {
+              <button class="btn btn-primary" type="button" [disabled]="store.busy()" (click)="store.ack(i.id)">Acknowledge</button>
+            }
+            @if (isOpen(i)) {
+              <button class="btn btn-outline tall" type="button" [disabled]="store.busy()" (click)="store.resolve(i.id)">Resolve</button>
+            }
+          </div>
+        </div>
+        <div class="alerts">
+          @for (a of i.alerts; track $index) {
+            <span class="alert"><span class="mono">{{ clockTime(a.receivedAt) }}</span>{{ a.symptom }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="case-body">
+        <div class="section-head">
+          <span class="pane-title">Plan <span class="mono">· {{ planSummary(i) }}</span></span>
+          <span class="hint">drafted by the model · risky steps flagged by code</span>
+        </div>
+
+        @if (i.plan.length === 0) {
+          <div class="empty-plan">
+            @if (plannerGaveUp(i)) {
+              No plan: the runbooks don't cover this case, so the Planner did not guess. Investigate manually.
+            } @else {
+              The Researcher and Planner are working on this case…
+            }
+          </div>
+        } @else {
+          <div class="plan">
+            @for (s of i.plan; track s.number) {
+              <div class="step" [class.finished]="s.state === 'DONE' || s.state === 'REJECTED'" [class.rejected]="s.state === 'REJECTED'">
+                <span class="mono num">{{ s.number }}</span>
+                <div class="step-main">
+                  <div class="step-text">@for (part of splitCitations(s.text); track $index) {@if (part.code) {<code>{{ part.text }}</code>} @else {{{ part.text }}}}</div>
+                  <div class="step-tags">
+                    @for (c of s.citations; track c) { <span class="cite mono">{{ c }}</span> }
+                    @if (s.citations.length === 0) { <span class="tag dashed">no source</span> }
+                    @if (s.needsApproval && s.state === 'PENDING') { <span class="needs">needs approval</span> }
+                  </div>
+                </div>
+                <div class="step-actions">
+                  @if (s.state !== 'PENDING' || !isOpen(i)) {
+                    <span class="mono state" [class]="s.state.toLowerCase()">{{ stateText(s) }}</span>
+                  }
+                  @if (canDecide(i, s)) {
+                    <button class="btn btn-outline" type="button" [disabled]="store.busy()" (click)="store.reject(i.id, s.number)">Reject</button>
+                    <button class="btn btn-primary small" type="button" [disabled]="store.busy()" (click)="store.approve(i.id, s.number)">Approve</button>
+                  }
+                  @if (canFinish(i, s)) {
+                    <button class="btn btn-outline" type="button" [disabled]="store.busy()" (click)="store.done(i.id, s.number)">Mark done</button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (store.toast(); as t) {
+          <div class="toast" [class.error]="t.error" role="status">{{ t.text }}</div>
+        }
+      </div>
+    } @else {
+      <div class="nothing">
+        <p class="nothing-title">No incident selected</p>
+        <p class="hint">Raise an alert on the left. AlertWatcher opens a case, and the other agents take it from there.</p>
+      </div>
+    }
+  </main>
+
+  <!-- ---------- Right: timeline + findings ---------- -->
+  <aside class="pane right">
+    @if (!layout.isOpen('incidentsRight')) {
+      <button class="icon-btn rail-btn" (click)="layout.toggle('incidentsRight')" title="Show timeline and findings" aria-label="Show timeline panel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+      </button>
+    }
+    <div class="pane-inner" [hidden]="!layout.isOpen('incidentsRight')">
+    <section class="timeline">
+      <div class="pane-head sticky">
+        <h2 class="pane-title">Timeline <span class="mono">· agents + people</span></h2>
+        <button class="icon-btn" (click)="layout.toggle('incidentsRight')" title="Hide panel" aria-label="Hide timeline panel">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+        </button>
+      </div>
+      @if (store.selected(); as i) {
+        <div class="log">
+          @for (l of i.log; track $index) {
+            <div class="log-row">
+              <span class="mono time">{{ clockTime(l.at) }}</span>
+              <span class="mono who" [class.person]="!isAgent(l.agent)">{{ l.agent }}</span>
+              <span class="msg">{{ l.message }}</span>
+            </div>
+          }
+        </div>
+      }
+    </section>
+    <section class="findings">
+      <div class="pane-head sticky">
+        <h2 class="pane-title">Findings <span class="mono">· from your runbooks</span></h2>
+      </div>
+      @if (store.selected(); as i) {
+        <div class="finding-list">
+          @for (f of i.findings; track $index) {
+            <div class="finding">
+              <div class="q">{{ f.question }}</div>
+              <div class="a">{{ f.answer }}</div>
+              <div class="step-tags">
+                @for (c of f.citations; track c) { <span class="cite mono">{{ c }}</span> }
+                @if (f.citations.length === 0) { <span class="tag dashed">not covered by the docs</span> }
+              </div>
+            </div>
+          } @empty {
+            <p class="hint">@if (isOpen(i)) { The Researcher is asking DocuTrace about this case… } @else { No findings. }</p>
+          }
+        </div>
+      }
+    </section>
+    </div>
+  </aside>
+</div>

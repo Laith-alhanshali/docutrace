@@ -1,8 +1,10 @@
 package com.laith.docutrace.web;
 
 import com.laith.docutrace.agents.AgentException;
+import com.laith.docutrace.agents.AgentRefusedException;
 import com.laith.docutrace.documents.DocumentNotFoundException;
 import com.laith.docutrace.llm.OllamaException;
+import com.laith.docutrace.oncall.IncidentNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -59,6 +61,20 @@ public class ApiExceptionHandler {
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
         problem.setTitle("Agents unavailable");
+        return problem;
+    }
+
+    @ExceptionHandler(AgentRefusedException.class)
+    public ProblemDetail handleRefused(AgentRefusedException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+        problem.setTitle("Action refused");
+        return problem;
+    }
+
+    @ExceptionHandler(IncidentNotFoundException.class)
+    public ProblemDetail handleIncidentNotFound(IncidentNotFoundException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+        problem.setTitle("Not found");
         return problem;
     }
 }

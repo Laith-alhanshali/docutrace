@@ -2,6 +2,7 @@ import { Component, ElementRef, effect, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { WorkbenchStore } from '../../core/workbench.store';
 import { chunkLabel } from '../../core/citations';
+import { LayoutStore } from '../../core/layout.store';
 
 @Component({
   selector: 'app-inspector-pane',
@@ -12,6 +13,7 @@ import { chunkLabel } from '../../core/citations';
 export class InspectorPane {
   protected readonly store = inject(WorkbenchStore);
   protected readonly chunkLabel = chunkLabel;
+  protected readonly layout = inject(LayoutStore);
   private readonly host = inject(ElementRef<HTMLElement>);
 
   constructor() {

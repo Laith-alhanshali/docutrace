@@ -9,6 +9,7 @@ import {
   IngestResponse,
   StoredChunk,
 } from './models';
+import { AlertRequest, AlertResponse, Incident } from './incident-models';
 
 /**
  * The only class that talks to the DocuTrace backend.
@@ -45,5 +46,20 @@ export class ApiService {
 
   deleteDocument(name: string): Observable<void> {
     return this.http.delete<void>(`/api/documents/${encodeURIComponent(name)}`);
+  }
+
+  // ---------- Incidents (on-call agents) ----------
+
+  listIncidents(): Observable<Incident[]> {
+    return this.http.get<Incident[]>('/api/incidents');
+  }
+
+  raiseAlert(request: AlertRequest): Observable<AlertResponse> {
+    return this.http.post<AlertResponse>('/api/alerts', request);
+  }
+
+  /** A human action, e.g. path "INC-001/ack" or "INC-001/steps/2/approve". Returns the updated case. */
+  incidentAction(path: string, by: string): Observable<Incident> {
+    return this.http.post<Incident>(`/api/incidents/${path}`, { by });
   }
 }

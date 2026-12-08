@@ -7,12 +7,17 @@ import { ChatPane } from './panes/chat-pane/chat-pane';
 import { InspectorPane } from './panes/inspector-pane/inspector-pane';
 import { TelemetryPane } from './panes/telemetry-pane/telemetry-pane';
 import { DocumentList } from './panes/document-list/document-list';
+import { IncidentsView } from './panes/incidents-view/incidents-view';
+import { IncidentsStore } from './core/incidents.store';
+import { LayoutStore } from './core/layout.store';
 
-const UPLOAD_OPEN_KEY = 'docutrace.uploadOpen';
+const VIEW_KEY = 'docutrace.view';
+
+type View = 'workbench' | 'incidents';
 
 @Component({
   selector: 'app-root',
-  imports: [UploadPane, DocumentList, ChatPane, InspectorPane, TelemetryPane],
+  imports: [UploadPane, DocumentList, ChatPane, InspectorPane, TelemetryPane, IncidentsView],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -20,7 +25,9 @@ export class App {
   private readonly api = inject(ApiService);
   protected readonly store = inject(WorkbenchStore);
   protected readonly backendUp = signal<boolean | null>(null);
-  protected readonly uploadOpen = signal(readUploadOpen());
+  protected readonly layout = inject(LayoutStore);
+  protected readonly incidents = inject(IncidentsStore);
+  protected readonly view = signal<View>(readView());
 
   constructor() {
     timer(0, 10_000).pipe(
@@ -30,25 +37,24 @@ export class App {
       )),
     ).subscribe((up) => this.backendUp.set(up));
 
-    // Remember the panel state between visits
+
+    // Remember which screen was open
     effect(() => {
       try {
-        localStorage.setItem(UPLOAD_OPEN_KEY, String(this.uploadOpen()));
+        localStorage.setItem(VIEW_KEY, this.view());
       } catch {
-        // storage unavailable (e.g. private mode): the panel just won't be remembered
+        // not remembered, that's all
       }
     });
   }
 
-  protected toggleUpload(): void {
-    this.uploadOpen.update((open) => !open);
-  }
 }
 
-function readUploadOpen(): boolean {
+
+function readView(): View {
   try {
-    return localStorage.getItem(UPLOAD_OPEN_KEY) !== 'false';   // open by default
+    return localStorage.getItem(VIEW_KEY) === 'incidents' ? 'incidents' : 'workbench';
   } catch {
-    return true;
+    return 'workbench';
   }
 }

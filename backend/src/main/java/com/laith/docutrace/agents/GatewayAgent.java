@@ -66,10 +66,11 @@ public class GatewayAgent extends Agent {
 
             if (reply.getPerformative() == ACLMessage.INFORM) {
                 ticket.complete(reply.getContent());
+            } else if (reply.getPerformative() == ACLMessage.REFUSE) {
+                ticket.completeExceptionally(new AgentRefusedException(reply.getContent()));   // ← new
             } else {
                 ticket.completeExceptionally(new IllegalStateException(
-                        ACLMessage.getPerformative(reply.getPerformative()) + ": " + reply.getContent()
-                ));
+                        ACLMessage.getPerformative(reply.getPerformative()) + ": " + reply.getContent()));
             }
         }
     }

@@ -36,6 +36,9 @@ public class AgentGateway {
             ticket.completeExceptionally(e);   // mark it failed → triggers the cleanup in GatewayAgent
             throw new AgentException(receiver + " did not answer within " + timeout.toSeconds() + " s", e);
         } catch (ExecutionException e) {
+            if (e.getCause() instanceof AgentRefusedException refused) {
+                throw refused;                                    // keep it specific → 409
+            }
             throw new AgentException(e.getCause().getMessage(), e.getCause());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
