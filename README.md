@@ -4,9 +4,9 @@
 
 DocuTrace is a local RAG workbench with an on-call assistant built on top of it. Everything runs on your machine: models on [Ollama](https://ollama.com), vectors in PostgreSQL with [pgvector](https://github.com/pgvector/pgvector). No API keys, no cloud, and no data leaves your computer.
 
-<!-- Add screenshots here:
+
 ![Workbench](docs/workbench.png)
-![Incidents](docs/incidents.png) -->
+![Incidents](docs/incidents.png)
 
 ## Features
 
